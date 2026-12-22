@@ -1,48 +1,74 @@
-# Badass Termux OS — Android Pentest Command Center
+<div align="center">
+<img src="docs/banner.svg" alt="Badass Termux OS" width="100%">
 
-Turns an Android phone (Termux) into a portable network/security lab with a desktop: a **Streamlit "Omni-Hub"** dashboard that wraps common Kali tools, several **CustomTkinter "Nexus"** GUIs for network discovery and ESP32/Arduino serial hardware, and dotfiles for an XFCE desktop over Termux:X11.
+<a href="https://jonnyrnr.github.io/badass-termux-os/"><img alt="demo live" src="https://img.shields.io/badge/demo-live-ff3b5c?style=for-the-badge&logo=githubpages&logoColor=fff"></a>
+<a href="https://github.com/jonnyrnr/badass-termux-os/actions"><img alt="deploy" src="https://img.shields.io/github/actions/workflow/status/jonnyrnr/badass-termux-os/pages.yml?style=for-the-badge&label=build"></a>
+<a href="LICENSE"><img alt="license MIT" src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge"></a>
 
-> For use only on networks and devices you own or are authorised to test.
+<img alt="Termux" src="https://img.shields.io/badge/Termux-3DDC84?style=flat-square&logo=android&logoColor=000">
+<img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=fff">
+<img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=fff">
+<img alt="Bash" src="https://img.shields.io/badge/Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=fff">
+<img alt="Android" src="https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=000">
 
-<!-- Screenshot: add a capture of the running app at docs/screenshot.png and uncomment the line below -->
-<!-- ![Screenshot](docs/screenshot.png) -->
+### Turn an Android phone into a portable network/security lab with a desktop.
 
-## What's inside
+**[▶ Open the live app](https://jonnyrnr.github.io/badass-termux-os/)** · project page
+
+</div>
+
+<p align="center"><img src="docs/screenshot.png" alt="Badass Termux OS screenshot" width="820"></p>
+
+> ⚠️ For use only on networks and devices you own or are explicitly authorised to test.
+
+## ✨ Features
+
+- **Omni-Hub** (Streamlit): whois, nmap, nikto, John the Ripper, searchsploit, aircrack-ng in one tabbed dashboard
+- **Safe execution**: tools run via `subprocess` with argument lists (no shell), timeouts, friendly "not installed" messages
+- **Nexus GUIs** (CustomTkinter): subnet discovery, port refresh, serial hardware hub for ESP32/Arduino
+- **Watchdog**: `maintain_hub.sh` restarts the hub if it dies
+- **Desktop dotfiles**: XFCE4, Thunar, GTK and `termux.properties` for Termux:X11
+- **One-line installer** for Termux
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+  T[Termux] --> H[badass_hub.py<br/>Streamlit :8501]
+  H -- subprocess, no shell --> K[nmap · nikto · john · searchsploit · aircrack-ng<br/>proot-distro]
+  T --> X[Termux:X11 + XFCE<br/>dotfiles/]
+  X --> N[nexus_*.py<br/>CustomTkinter GUIs]
+  N -- pyserial --> E[ESP32 / Arduino]
+  W[maintain_hub.sh] -. restarts .-> H
+```
 
 | Path | What it is |
 |---|---|
-| `badass_hub.py` | Streamlit dashboard: whois, nmap, nikto, John the Ripper, searchsploit, aircrack-ng (tools run without a shell; missing tools show a friendly message) |
-| `nexus_final.py`, `nexus_launch.py`, `nexus_minimal.py`, `nexus_ultra.py` | CustomTkinter desktop GUIs: subnet discovery, port refresh, serial "hardware hub" for ESP32/Arduino (iterations of the same idea; `nexus_ultra.py` is the most complete) |
-| `maintain_hub.sh` | watchdog that restarts the Streamlit hub if it stops |
-| `dotfiles/` | XFCE4, Thunar, GTK and `termux.properties` config for the Termux:X11 desktop |
+| `badass_hub.py` | Streamlit dashboard |
+| `nexus_ultra.py` (+ `nexus_final/launch/minimal.py`) | desktop GUIs; `nexus_ultra.py` is the most complete |
+| `maintain_hub.sh` | watchdog for the hub |
+| `dotfiles/` | XFCE4 / GTK / Termux config |
+| `install.sh` | one-line installer |
 
-## Getting started (Termux)
+## 🚀 Run it
 
+In Termux:
 ```bash
-pkg install python nodejs termux-api x11-repo -y
-pkg install termux-x11-nightly -y            # for the desktop GUIs
-pip install -r requirements.txt
-streamlit run badass_hub.py                   # http://localhost:8501
+curl -fsSL https://raw.githubusercontent.com/jonnyrnr/badass-termux-os/main/install.sh | bash
+cd ~/badass-termux-os && streamlit run badass_hub.py     # http://localhost:8501
 ```
-
-The Kali tools themselves (nmap, nikto, john, exploitdb, aircrack-ng) are installed separately, e.g. inside a `proot-distro` Kali/Debian container.
-
 | Port | Service |
 |---|---|
-| 8080 | code-server (VS Code) |
 | 8501 | Streamlit hub |
+| 8080 | code-server (VS Code) |
 | 8022 | sshd (PC ↔ phone bridge) |
 
-## Tech stack
+## 🗺️ Roadmap
 
-Python 3 · Streamlit · CustomTkinter · pyserial · Termux / Termux:X11 · XFCE
+- [ ] Merge the four `nexus_*.py` variants into one app
+- [ ] Scan history and report export from the hub
+- [ ] proot-distro bootstrap for the Kali tools
 
-## Status
+## 📄 License
 
-Scripts compile (`python -m py_compile`). Cleaned in this pass: the repo previously contained a full copy of the Termux home folder, including a **private ADB key**, shell history, PulseAudio cookie, ~87 MB of pip cache and third-party binaries; these were removed and are now ignored. Fixed a shell-injection risk (`os.system` with the interface name).
-
-**Next steps:** merge the four `nexus_*.py` variants into one app, add an install script, and screenshots.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT © Jonathan Wiese ([@jonnyrnr](https://github.com/jonnyrnr)). See [LICENSE](LICENSE).
