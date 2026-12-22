@@ -1,6 +1,33 @@
+# Never commit a home directory: keys, history, caches, device links
+.android/
+.ssh/
+.gnupg/
+.bash_history
+.*_history
+.ICEauthority
+.cache/
+.dbus/
+.matplotlib/
+.config/pulse/
+storage/
+downloads/
+*.key
+adbkey*
+.env
+.env.*
+
+# Wordlists / large tool data
 rockyou.txt
 nikto/
 opt/
-rockyou.txt
-nikto/
-opt/
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Tool output
+capture*.csv
+temp_hash.txt
+*.log
